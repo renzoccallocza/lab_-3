@@ -1,6 +1,8 @@
 package com.example.lab13_animaciones
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +30,10 @@ fun Ejercicio2(modifier: Modifier) {
 
     val colorAnimado by animateColorAsState(
         targetValue = if (esAzul) Color(0xFF2196F3) else Color(0xFF4CAF50),
-        animationSpec = tween(durationMillis = 1000),
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
         label = "colorCuadro"
     )
 
