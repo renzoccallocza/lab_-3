@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import com.example.lab13_animaciones.Ejercicio4
+import com.example.lab13_animaciones.EjercicioFinal
 import com.example.lab_13.ui.theme.Lab_13Theme
 
 class MainActivity : ComponentActivity() {
@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             Lab_13Theme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Ejercicio4(
+                    EjercicioFinal(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
