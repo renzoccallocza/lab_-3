@@ -1,6 +1,8 @@
 package com.example.lab13_animaciones
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -29,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 @Composable
 fun EjercicioFinal(modifier: Modifier = Modifier) {
@@ -45,6 +49,8 @@ fun EjercicioFinal(modifier: Modifier = Modifier) {
     val obstaculoY = remember { Animatable(-100f) }
     var vidas by remember { mutableIntStateOf(3) }
     var partida by remember { mutableIntStateOf(0) }
+    var puntaje by remember { mutableIntStateOf(0) }
+    var golpe by remember { mutableStateOf(false) }
 
     val posX by animateDpAsState(
         targetValue = (carril * 100).dp,
@@ -55,6 +61,20 @@ fun EjercicioFinal(modifier: Modifier = Modifier) {
         label = "posJugador"
     )
 
+    val colorJugador by animateColorAsState(
+        targetValue = if (golpe) Color.Red else Color(0xFF00E5FF),
+        animationSpec = tween(150),
+        label = "colorJugador"
+    )
+
+    LaunchedEffect(vidas) {
+        if (vidas < 3) {
+            golpe = true
+            delay(300)
+            golpe = false
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -62,11 +82,20 @@ fun EjercicioFinal(modifier: Modifier = Modifier) {
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "Vidas: $vidas",
-            color = Color.White,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("Vidas: $vidas", color = Color.White)
+            Row {
+                Text("Puntos: ", color = Color.White)
+                AnimatedContent(targetState = puntaje, label = "puntaje") { valor ->
+                    Text("$valor", color = Color.White)
+                }
+            }
+        }
 
         // Pista de 3 carriles (3 x 100dp)
         BoxWithConstraints(
@@ -88,7 +117,7 @@ fun EjercicioFinal(modifier: Modifier = Modifier) {
                     obstaculoCarril = (0..2).random()
                     obstaculoY.snapTo(-100f)
                     obstaculoY.animateTo(impacto, tween(d1, easing = LinearEasing))
-                    if (carril == obstaculoCarril) vidas--   // colisión
+                    if (carril == obstaculoCarril) vidas-- else puntaje++
                     obstaculoY.animateTo(alturaPista, tween(d2, easing = LinearEasing))
                 }
             }
@@ -109,7 +138,7 @@ fun EjercicioFinal(modifier: Modifier = Modifier) {
                     .offset(x = posX, y = (-24).dp)
                     .size(100.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF00E5FF))
+                    .background(colorJugador)
             )
 
             this@Column.AnimatedVisibility(
@@ -126,7 +155,7 @@ fun EjercicioFinal(modifier: Modifier = Modifier) {
                         .padding(24.dp)
                 ) {
                     Text("GAME OVER", color = Color.Red)
-                    Button(onClick = { vidas = 3; partida++ }) {
+                    Button(onClick = { vidas = 3; puntaje = 0; partida++ }) {
                         Text("Reiniciar")
                     }
                 }
