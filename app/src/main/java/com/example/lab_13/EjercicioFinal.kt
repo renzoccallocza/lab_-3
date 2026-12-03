@@ -1,17 +1,19 @@
 package com.example.lab13_animaciones
 
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -31,14 +34,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun EjercicioFinal(modifier: Modifier) {
+fun EjercicioFinal(modifier: Modifier = Modifier) {
     var carril by remember { mutableIntStateOf(1) } // 0 = izquierda, 1 = centro, 2 = derecha
     var obstaculoCarril by remember { mutableIntStateOf(0) }
     val obstaculoY = remember { Animatable(-100f) }
+    var vidas by remember { mutableIntStateOf(3) }
+    var partida by remember { mutableIntStateOf(0) }
 
     val posX by animateDpAsState(
         targetValue = (carril * 100).dp,
@@ -50,12 +56,18 @@ fun EjercicioFinal(modifier: Modifier) {
     )
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(Color(0xFF1B1B2F))
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Text(
+            text = "Vidas: $vidas",
+            color = Color.White,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+
         // Pista de 3 carriles (3 x 100dp)
         BoxWithConstraints(
             modifier = Modifier
@@ -66,15 +78,18 @@ fun EjercicioFinal(modifier: Modifier) {
         ) {
             val alturaPista = maxHeight.value
 
-            // Bucle del obstáculo: cae, reaparece arriba en otro carril
-            LaunchedEffect(alturaPista) {
-                while (true) {
+            LaunchedEffect(alturaPista, partida) {
+                val total = alturaPista + 100f
+                val impacto = alturaPista - 174f
+                val d1 = (2000 * (impacto + 100f) / total).toInt()
+                val d2 = 2000 - d1
+
+                while (vidas > 0) {
                     obstaculoCarril = (0..2).random()
                     obstaculoY.snapTo(-100f)
-                    obstaculoY.animateTo(
-                        targetValue = alturaPista,
-                        animationSpec = tween(durationMillis = 2000, easing = LinearEasing)
-                    )
+                    obstaculoY.animateTo(impacto, tween(d1, easing = LinearEasing))
+                    if (carril == obstaculoCarril) vidas--   // colisión
+                    obstaculoY.animateTo(alturaPista, tween(d2, easing = LinearEasing))
                 }
             }
 
@@ -96,6 +111,26 @@ fun EjercicioFinal(modifier: Modifier) {
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color(0xFF00E5FF))
             )
+
+            this@Column.AnimatedVisibility(
+                visible = vidas <= 0,
+                modifier = Modifier.align(Alignment.Center),
+                enter = fadeIn(tween(600)) + scaleIn(tween(600)),
+                exit = fadeOut(tween(300))
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color(0xE6000000))
+                        .padding(24.dp)
+                ) {
+                    Text("GAME OVER", color = Color.Red)
+                    Button(onClick = { vidas = 3; partida++ }) {
+                        Text("Reiniciar")
+                    }
+                }
+            }
         }
 
         // Controles
