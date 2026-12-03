@@ -1,6 +1,12 @@
 package com.example.lab13_animaciones
 
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -31,6 +37,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun EjercicioFinal(modifier: Modifier) {
     var carril by remember { mutableIntStateOf(1) } // 0 = izquierda, 1 = centro, 2 = derecha
+    var obstaculoCarril by remember { mutableIntStateOf(0) }
+    val obstaculoY = remember { Animatable(-100f) }
 
     val posX by animateDpAsState(
         targetValue = (carril * 100).dp,
@@ -49,12 +57,36 @@ fun EjercicioFinal(modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Pista de 3 carriles (3 x 100dp)
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
                 .width(300.dp)
+                .clipToBounds()
                 .background(Color(0xFF2A2A40))
         ) {
+            val alturaPista = maxHeight.value
+
+            // Bucle del obstáculo: cae, reaparece arriba en otro carril
+            LaunchedEffect(alturaPista) {
+                while (true) {
+                    obstaculoCarril = (0..2).random()
+                    obstaculoY.snapTo(-100f)
+                    obstaculoY.animateTo(
+                        targetValue = alturaPista,
+                        animationSpec = tween(durationMillis = 2000, easing = LinearEasing)
+                    )
+                }
+            }
+
+            // Obstáculo
+            Box(
+                modifier = Modifier
+                    .offset(x = (obstaculoCarril * 100).dp, y = obstaculoY.value.dp)
+                    .size(100.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xFFFF1744))
+            )
+
             // Jugador
             Box(
                 modifier = Modifier
