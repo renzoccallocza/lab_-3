@@ -2,6 +2,9 @@ package com.example.lab13_animaciones
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +39,11 @@ fun Ejercicio1(modifier: Modifier) {
 
         Spacer(Modifier.height(24.dp))
 
-        AnimatedVisibility(visible = visible) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = fadeIn(animationSpec = tween(durationMillis = 800)),
+            exit = fadeOut(animationSpec = tween(durationMillis = 800))
+        ) {
             Box(
                 modifier = Modifier
                     .size(150.dp)
